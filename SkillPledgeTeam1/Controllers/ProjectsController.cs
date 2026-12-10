@@ -97,6 +97,118 @@ public class ProjectsController(
         return RedirectToAction(nameof(Details), new { id = project.Id });
     }
 
+    [Authorize]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var project = await dbContext.Projects
+            .Include(item => item.SkillsNeeded)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (!IsOwner(project))
+        {
+            return Forbid();
+        }
+
+        var viewModel = new ProjectFormViewModel
+        {
+            Id = project.Id,
+            Title = project.Title,
+            Description = project.Description,
+            Deadline = project.Deadline.ToDateTime(TimeOnly.MinValue),
+            Status = project.Status,
+            SelectedSkillIds = project.SkillsNeeded.Select(skill => skill.Id).ToList()
+        };
+
+        await LoadAvailableSkillsAsync(viewModel);
+        ViewData["ShowStatus"] = true;
+
+        return View(viewModel);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, ProjectFormViewModel viewModel)
+    {
+        var project = await dbContext.Projects
+            .Include(item => item.SkillsNeeded)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (!IsOwner(project))
+        {
+            return Forbid();
+        }
+
+        if (viewModel.Deadline.HasValue
+            && DateOnly.FromDateTime(viewModel.Deadline.Value) != project.Deadline
+            && DateOnly.FromDateTime(viewModel.Deadline.Value) <= DateOnly.FromDateTime(DateTime.Today))
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.Deadline),
+                "A changed deadline must be in the future");
+        }
+
+        if (!Enum.IsDefined(typeof(ProjectStatus), viewModel.Status))
+        {
+            ModelState.AddModelError(nameof(viewModel.Status), "Choose a valid status");
+        }
+
+        if (viewModel.SelectedSkillIds.Count == 0)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.SelectedSkillIds),
+                "Choose at least one skill");
+        }
+
+        var selectedSkillIds = viewModel.SelectedSkillIds.Distinct().ToList();
+        var selectedSkills = selectedSkillIds.Count == 0
+            ? []
+            : await dbContext.Skills
+                .Where(skill => selectedSkillIds.Contains(skill.Id))
+                .ToListAsync();
+
+        if (selectedSkills.Count != selectedSkillIds.Count
+            || selectedSkillIds.Count != viewModel.SelectedSkillIds.Count)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.SelectedSkillIds),
+                "Choose at least one skill");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await LoadAvailableSkillsAsync(viewModel);
+            ViewData["ShowStatus"] = true;
+            return View(viewModel);
+        }
+
+        project.Title = viewModel.Title;
+        project.Description = viewModel.Description;
+        project.Deadline = DateOnly.FromDateTime(viewModel.Deadline!.Value);
+        project.Status = viewModel.Status;
+        project.SkillsNeeded.Clear();
+        project.SkillsNeeded.AddRange(selectedSkills);
+
+        await dbContext.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Details), new { id = project.Id });
+    }
+
     public async Task<IActionResult> Details(int? id)
     {
         if (id is null)
