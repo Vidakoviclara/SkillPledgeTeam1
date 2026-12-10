@@ -20,6 +20,8 @@ public static class DbSeeder
             || await dbContext.Skills.AnyAsync()
             || await dbContext.Pledges.AnyAsync())
         {
+            await EnsureExistingDemoUserPasswordAsync(userManager, "alex.morgan@skillpledge.local");
+            await EnsureExistingDemoUserPasswordAsync(userManager, "samira.chen@skillpledge.local");
             return;
         }
 
@@ -140,6 +142,18 @@ public static class DbSeeder
         }
 
         return user;
+    }
+
+    private static async Task EnsureExistingDemoUserPasswordAsync(
+        UserManager<IdentityUser> userManager,
+        string email)
+    {
+        var user = await userManager.FindByNameAsync(email);
+        if (user is not null && !await userManager.HasPasswordAsync(user))
+        {
+            var passwordResult = await userManager.AddPasswordAsync(user, DemoPassword);
+            EnsureSucceeded(passwordResult, $"Adding a password to demo user '{email}'");
+        }
     }
 
     private static void EnsureSucceeded(IdentityResult result, string operation)
