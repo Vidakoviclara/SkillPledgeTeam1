@@ -1,11 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillPledgeTeam1.Data;
 using SkillPledgeTeam1.Models;
+using SkillPledgeTeam1.ViewModels;
 
 namespace SkillPledgeTeam1.Controllers;
 
-public class ProjectsController(ApplicationDbContext dbContext) : Controller
+public class ProjectsController(
+    ApplicationDbContext dbContext,
+    UserManager<IdentityUser> userManager) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -18,6 +23,78 @@ public class ProjectsController(ApplicationDbContext dbContext) : Controller
             .ToListAsync();
 
         return View(projects);
+    }
+
+    [Authorize]
+    public async Task<IActionResult> Create()
+    {
+        var viewModel = new ProjectFormViewModel();
+        await LoadAvailableSkillsAsync(viewModel);
+
+        return View(viewModel);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ProjectFormViewModel viewModel)
+    {
+        if (viewModel.SelectedSkillIds.Count == 0)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.SelectedSkillIds),
+                "Choose at least one skill");
+        }
+
+        if (viewModel.Deadline.HasValue
+            && DateOnly.FromDateTime(viewModel.Deadline.Value) <= DateOnly.FromDateTime(DateTime.Today))
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.Deadline),
+                "The deadline must be in the future");
+        }
+
+        var selectedSkillIds = viewModel.SelectedSkillIds.Distinct().ToList();
+        var selectedSkills = selectedSkillIds.Count == 0
+            ? []
+            : await dbContext.Skills
+                .Where(skill => selectedSkillIds.Contains(skill.Id))
+                .ToListAsync();
+
+        if (selectedSkills.Count != selectedSkillIds.Count
+            || selectedSkillIds.Count != viewModel.SelectedSkillIds.Count)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.SelectedSkillIds),
+                "Choose at least one skill");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await LoadAvailableSkillsAsync(viewModel);
+            return View(viewModel);
+        }
+
+        var ownerId = userManager.GetUserId(User);
+        if (ownerId is null)
+        {
+            return Challenge();
+        }
+
+        var project = new Project
+        {
+            Title = viewModel.Title,
+            Description = viewModel.Description,
+            Deadline = DateOnly.FromDateTime(viewModel.Deadline!.Value),
+            Status = ProjectStatus.Open,
+            OwnerId = ownerId,
+            SkillsNeeded = selectedSkills
+        };
+
+        dbContext.Projects.Add(project);
+        await dbContext.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Details), new { id = project.Id });
     }
 
     public async Task<IActionResult> Details(int? id)
@@ -43,5 +120,18 @@ public class ProjectsController(ApplicationDbContext dbContext) : Controller
         }
 
         return View(project);
+    }
+
+    private async Task LoadAvailableSkillsAsync(ProjectFormViewModel viewModel)
+    {
+        viewModel.AvailableSkills = await dbContext.Skills
+            .AsNoTracking()
+            .OrderBy(skill => skill.Name)
+            .Select(skill => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = skill.Id.ToString(),
+                Text = skill.Name
+            })
+            .ToListAsync();
     }
 }
