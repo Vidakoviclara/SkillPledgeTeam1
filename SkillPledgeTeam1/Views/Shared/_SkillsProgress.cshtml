@@ -1,0 +1,22 @@
+@model Project
+
+@{
+    var neededSkillIds = Model.SkillsNeeded.Select(skill => skill.Id).Distinct().ToList();
+    var coveredCount = neededSkillIds.Count(skillId =>
+        Model.Pledges.Any(pledge => pledge.SkillId == skillId));
+    var totalCount = neededSkillIds.Count;
+    var percentage = totalCount == 0 ? 0 : (int)Math.Round(coveredCount * 100.0 / totalCount);
+    var isComplete = totalCount > 0 && coveredCount == totalCount;
+}
+
+<div class="mb-3">
+    <p class="small mb-1">@coveredCount of @totalCount skills covered</p>
+    <div class="progress" role="progressbar"
+         aria-label="Skills covered"
+         aria-valuenow="@percentage"
+         aria-valuemin="0"
+         aria-valuemax="100">
+        <div class="progress-bar @(isComplete ? "bg-success" : "")"
+             style="width: @percentage%"></div>
+    </div>
+</div>
