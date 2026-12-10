@@ -63,6 +63,7 @@ else
                         <p class="card-text text-muted">@project.Description</p>
                         <p class="small mb-2"><strong>Owner:</strong> @project.Owner.UserName</p>
                         <p class="small mb-2"><strong>Deadline:</strong> @project.Deadline.ToString("MMMM d, yyyy")</p>
+                        <partial name="_DeadlineInfo" model="project.Deadline.ToDateTime(TimeOnly.MinValue)" />
                         <partial name="_SkillsProgress" model="project" />
                         <div class="mb-3">
                             <strong class="small">Skills needed</strong>

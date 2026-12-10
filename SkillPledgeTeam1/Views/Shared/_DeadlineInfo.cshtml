@@ -1,0 +1,15 @@
+@model DateTime
+
+@{
+    var daysRemaining = (Model.Date - DateTime.Today).Days;
+    var message = daysRemaining switch
+    {
+        < 0 => "Deadline passed",
+        0 => "Last day!",
+        1 => "1 day left",
+        _ => $"{daysRemaining} days left"
+    };
+    var textClass = daysRemaining < 0 ? "text-secondary" : daysRemaining <= 7 ? "text-warning" : "";
+}
+
+<p class="small mb-2 @textClass">@message</p>
