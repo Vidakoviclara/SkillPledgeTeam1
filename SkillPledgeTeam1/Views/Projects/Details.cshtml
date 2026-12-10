@@ -1,0 +1,62 @@
+@model Project
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<p><a asp-action="Index">Back to projects</a></p>
+
+<article>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <h1>@Model.Title</h1>
+        <partial name="_StatusBadge" model="Model.Status" />
+    </div>
+
+    <p class="text-muted">
+        Posted by @Model.Owner.UserName on @Model.CreatedAt.ToLocalTime().ToString("MMMM d, yyyy")
+    </p>
+
+    <dl class="row">
+        <dt class="col-sm-3">Deadline</dt>
+        <dd class="col-sm-9">@Model.Deadline.ToString("MMMM d, yyyy")</dd>
+    </dl>
+
+    <h2 class="h4 mt-4">About this project</h2>
+    <p class="text-break">@Model.Description</p>
+
+    <h2 class="h4 mt-4">Skills needed</h2>
+    @if (Model.SkillsNeeded.Count == 0)
+    {
+        <p class="text-muted">No specific skills have been listed.</p>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var skill in Model.SkillsNeeded)
+            {
+                <span class="badge text-bg-light border">@skill.Name</span>
+            }
+        </div>
+    }
+
+    <h2 class="h4 mt-4">Skill pledges</h2>
+    @if (Model.Pledges.Count == 0)
+    {
+        <p class="text-muted">No one has pledged time to this project yet.</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var pledge in Model.Pledges)
+            {
+                <div class="list-group-item">
+                    <strong>@pledge.Skill.Name</strong> - @pledge.Hours hours
+                    @if (!string.IsNullOrWhiteSpace(pledge.Message))
+                    {
+                        <p class="mb-0 mt-1">@pledge.Message</p>
+                    }
+                </div>
+            }
+        </div>
+    }
+</article>
