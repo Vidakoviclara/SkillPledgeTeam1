@@ -1,6 +1,15 @@
 @model ProjectFormViewModel
 
-<form asp-action="Create" method="post">
+@{
+    var showStatus = ViewData["ShowStatus"] as bool? ?? false;
+}
+
+<form asp-action="@(showStatus ? "Edit" : "Create")" method="post">
+    @if (showStatus)
+    {
+        <input asp-for="Id" type="hidden" />
+    }
+
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
     <div class="mb-3">
@@ -21,6 +30,19 @@
         <span asp-validation-for="Deadline" class="text-danger"></span>
     </div>
 
+    @if (showStatus)
+    {
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select">
+                <option value="@((int)ProjectStatus.Open)">Open</option>
+                <option value="@((int)ProjectStatus.InProgress)">In progress</option>
+                <option value="@((int)ProjectStatus.Completed)">Completed</option>
+            </select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+    }
+
     <fieldset class="mb-3">
         <legend class="col-form-label pt-0">Skills needed</legend>
         <span asp-validation-for="SelectedSkillIds" class="text-danger"></span>
@@ -39,8 +61,15 @@
         }
     </fieldset>
 
-    <button type="submit" class="btn btn-primary">Post</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    <button type="submit" class="btn btn-primary">@(showStatus ? "Save" : "Post")</button>
+    @if (showStatus)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    }
 </form>
 
 <partial name="_ValidationScriptsPartial" />
