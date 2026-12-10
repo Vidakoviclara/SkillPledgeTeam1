@@ -119,7 +119,65 @@ public class ProjectsController(
             return NotFound();
         }
 
+        ViewData["CurrentUserId"] = userManager.GetUserId(User);
+
         return View(project);
+    }
+
+    [Authorize]
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var project = await dbContext.Projects
+            .AsNoTracking()
+            .Include(item => item.Pledges)
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (!IsOwner(project))
+        {
+            return Forbid();
+        }
+
+        return View(project);
+    }
+
+    [HttpPost]
+    [ActionName("Delete")]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var project = await dbContext.Projects
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        if (!IsOwner(project))
+        {
+            return Forbid();
+        }
+
+        dbContext.Projects.Remove(project);
+        await dbContext.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool IsOwner(Project project)
+    {
+        return project.OwnerId == userManager.GetUserId(User);
     }
 
     private async Task LoadAvailableSkillsAsync(ProjectFormViewModel viewModel)
