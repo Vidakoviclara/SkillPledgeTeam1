@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillPledgeTeam1.Data;
+using SkillPledgeTeam1.Models;
 
 namespace SkillPledgeTeam1.Controllers;
 
@@ -10,6 +11,8 @@ public class ProjectsController(ApplicationDbContext dbContext) : Controller
     {
         var projects = await dbContext.Projects
             .AsNoTracking()
+            .Where(project => project.Status == ProjectStatus.Open)
+            .Include(project => project.Owner)
             .Include(project => project.SkillsNeeded)
             .OrderByDescending(project => project.CreatedAt)
             .ToListAsync();
@@ -30,6 +33,8 @@ public class ProjectsController(ApplicationDbContext dbContext) : Controller
             .Include(item => item.SkillsNeeded)
             .Include(item => item.Pledges)
                 .ThenInclude(pledge => pledge.Skill)
+            .Include(item => item.Pledges)
+                .ThenInclude(pledge => pledge.User)
             .FirstOrDefaultAsync(item => item.Id == id);
 
         if (project is null)
