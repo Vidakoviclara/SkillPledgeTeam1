@@ -26,7 +26,10 @@
 
     <dl class="row">
         <dt class="col-sm-3">Deadline</dt>
-        <dd class="col-sm-9">@Model.Deadline.ToString("MMMM d, yyyy")</dd>
+        <dd class="col-sm-9">
+            @Model.Deadline.ToString("MMMM d, yyyy")
+            <partial name="_DeadlineInfo" model="Model.Deadline.ToDateTime(TimeOnly.MinValue)" />
+        </dd>
     </dl>
 
     <h2 class="h4 mt-4">About this project</h2>
