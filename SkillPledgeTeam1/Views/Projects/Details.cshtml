@@ -12,6 +12,13 @@
         <partial name="_StatusBadge" model="Model.Status" />
     </div>
 
+    @if (ViewData["CurrentUserId"] as string == Model.OwnerId)
+    {
+        <p>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+        </p>
+    }
+
     <p class="text-muted">
         Posted by @Model.Owner.UserName on @Model.CreatedAt.ToLocalTime().ToString("MMMM d, yyyy")
     </p>
