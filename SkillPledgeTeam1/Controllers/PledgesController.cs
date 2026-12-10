@@ -24,6 +24,7 @@ public class PledgesController(
         var project = await dbContext.Projects
             .AsNoTracking()
             .Include(item => item.SkillsNeeded)
+            .Include(item => item.Pledges)
             .FirstOrDefaultAsync(item => item.Id == projectId);
 
         if (project is null)
@@ -49,6 +50,7 @@ public class PledgesController(
     {
         var project = await dbContext.Projects
             .Include(item => item.SkillsNeeded)
+            .Include(item => item.Pledges)
             .FirstOrDefaultAsync(item => item.Id == viewModel.ProjectId);
 
         if (project is null)
@@ -130,7 +132,7 @@ public class PledgesController(
             return "You cannot pledge to your own project";
         }
 
-        if (project.Status != ProjectStatus.Open)
+        if (!project.AcceptsPledges())
         {
             return "This project is not open for pledges.";
         }
@@ -138,6 +140,11 @@ public class PledgesController(
         if (skillId.HasValue && project.SkillsNeeded.All(skill => skill.Id != skillId.Value))
         {
             return "This project does not need that skill";
+        }
+
+        if (skillId.HasValue && project.IsSkillCovered(skillId.Value))
+        {
+            return "You already offer this skill to this project";
         }
 
         return null;

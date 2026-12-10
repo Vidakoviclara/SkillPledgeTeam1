@@ -73,7 +73,7 @@
                                 <div class="d-flex flex-wrap gap-1">
                                     @foreach (var skill in project.SkillsNeeded)
                                     {
-                                        var isCovered = project.Pledges.Any(pledge => pledge.SkillId == skill.Id);
+                                        var isCovered = project.IsSkillCovered(skill.Id);
                                         <span class="badge text-bg-light border @(isCovered ? "skill-covered" : "")">
                                             @if (isCovered)
                                             {
