@@ -16,15 +16,15 @@ public static class DbSeeder
 
         await dbContext.Database.MigrateAsync();
 
-        var alex = await EnsureDemoUserAsync(userManager, "alex.morgan@skillpledge.local");
-        var samira = await EnsureDemoUserAsync(userManager, "samira.chen@skillpledge.local");
-
         if (await dbContext.Projects.AnyAsync()
             || await dbContext.Skills.AnyAsync()
             || await dbContext.Pledges.AnyAsync())
         {
             return;
         }
+
+        var alex = await EnsureDemoUserAsync(userManager, "alex.morgan@skillpledge.local");
+        var samira = await EnsureDemoUserAsync(userManager, "samira.chen@skillpledge.local");
 
         var skills = new[]
         {
