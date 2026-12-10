@@ -47,6 +47,25 @@
         </div>
     }
 
+    @if (Model.Status == ProjectStatus.Open
+        && ViewData["CurrentUserId"] as string != Model.OwnerId)
+    {
+        <p class="mt-3">
+            @if (ViewData["CurrentUserId"] is string)
+            {
+                <a asp-controller="Pledges" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary">
+                    Offer
+                </a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">
+                    Log in to offer your knowledge
+                </a>
+            }
+        </p>
+    }
+
     <h2 class="h4 mt-4">Skill pledges</h2>
     @if (Model.Pledges.Count == 0)
     {
@@ -54,17 +73,38 @@
     }
     else
     {
-        <div class="list-group">
-            @foreach (var pledge in Model.Pledges)
-            {
-                <div class="list-group-item">
-                    <strong>@pledge.User.UserName</strong> pledged @pledge.Skill.Name - @pledge.Hours hours
-                    @if (!string.IsNullOrWhiteSpace(pledge.Message))
-                    {
-                        <p class="mb-0 mt-1">@pledge.Message</p>
-                    }
-                </div>
-            }
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Skill</th>
+                        <th scope="col">Hours</th>
+                        <th scope="col">Message</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var pledge in Model.Pledges)
+                {
+                    <tr>
+                        <td>@pledge.User.UserName</td>
+                        <td>@pledge.Skill.Name</td>
+                        <td>@pledge.Hours</td>
+                        <td>@pledge.Message</td>
+                        <td>
+                            @if (ViewData["CurrentUserId"] as string == pledge.UserId)
+                            {
+                                <form asp-controller="Pledges" asp-action="Withdraw" asp-route-id="@pledge.Id"
+                                      method="post" onsubmit="return confirm('Withdraw this pledge?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
         </div>
     }
 </article>
