@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Projects";
     var search = ViewData["Search"] as string ?? string.Empty;
+    var sort = ViewData["Sort"] as string ?? "newest";
     var availableSkills = (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["AvailableSkills"]!;
 }
 
@@ -24,11 +25,11 @@
 </div>
 
 <form asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
-    <div class="col-md-5">
+    <div class="col-md-4">
         <label for="search" class="form-label">Search projects</label>
         <input id="search" name="search" value="@search" class="form-control" />
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <label for="skillId" class="form-label">Skill needed</label>
         <select id="skillId" name="skillId" class="form-select">
             <option value="">All skills</option>
@@ -36,6 +37,14 @@
             {
                 <option value="@skill.Value" selected="@(skill.Selected ? "selected" : null)">@skill.Text</option>
             }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label for="sort" class="form-label">Sort by</label>
+        <select id="sort" name="sort" class="form-select">
+            <option value="newest" selected="@(sort == "newest" ? "selected" : null)">Newest</option>
+            <option value="deadline" selected="@(sort == "deadline" ? "selected" : null)">Deadline soon</option>
+            <option value="popular" selected="@(sort == "popular" ? "selected" : null)">Most pledges</option>
         </select>
     </div>
     <div class="col-auto">

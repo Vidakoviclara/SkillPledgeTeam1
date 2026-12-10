@@ -12,7 +12,7 @@ public class ProjectsController(
     ApplicationDbContext dbContext,
     UserManager<IdentityUser> userManager) : Controller
 {
-    public async Task<IActionResult> Index(string? search, int? skillId)
+    public async Task<IActionResult> Index(string? search, int? skillId, string? sort)
     {
         IQueryable<Project> query = dbContext.Projects
             .AsNoTracking()
@@ -32,14 +32,22 @@ public class ProjectsController(
                 project.SkillsNeeded.Any(skill => skill.Id == skillId.Value));
         }
 
+        var sortOrder = sort?.ToLowerInvariant();
+        query = sortOrder switch
+        {
+            "deadline" => query.OrderBy(project => project.Deadline),
+            "popular" => query.OrderByDescending(project => project.Pledges.Count),
+            _ => query.OrderByDescending(project => project.CreatedAt)
+        };
+
         var projects = await query
             .Include(project => project.Owner)
             .Include(project => project.SkillsNeeded)
             .Include(project => project.Pledges)
-            .OrderByDescending(project => project.CreatedAt)
             .ToListAsync();
 
         ViewData["Search"] = search;
+        ViewData["Sort"] = sortOrder is "deadline" or "popular" ? sortOrder : "newest";
         ViewData["AvailableSkills"] = await dbContext.Skills
             .AsNoTracking()
             .OrderBy(skill => skill.Name)
