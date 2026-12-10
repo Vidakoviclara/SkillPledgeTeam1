@@ -50,7 +50,7 @@
             @foreach (var pledge in Model.Pledges)
             {
                 <div class="list-group-item">
-                    <strong>@pledge.Skill.Name</strong> - @pledge.Hours hours
+                    <strong>@pledge.User.UserName</strong> pledged @pledge.Skill.Name - @pledge.Hours hours
                     @if (!string.IsNullOrWhiteSpace(pledge.Message))
                     {
                         <p class="mb-0 mt-1">@pledge.Message</p>
