@@ -8,12 +8,12 @@ Students post projects that need skills, and students from other fields back the
 
 | Name | University | Study field | Role (Product owner, Developer, UX & design, Business & pitch) |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| Lara Vidaković | EFOS – Faculty of Economics and Business in Osijek | Business informatics | Team lead |
+| Amke De Vroede | UCLL – UC Leuven-Limburg | Business management finances and insurance | Product owner |
+| Kevin Hummel | Hochschule der Medien Stuttgart | Industrial engineering  | Developer |
+| Ayyub Baroudi | Hochschule der Medien Stuttgart | Industrial engineering  | Business & pitch |
+| Gabriela Sawicka | Bialystok University of Technology | Management | UX |
+| Ruxandra Cocoș | Bucharest University of Economic Studies | Management informatics sistems | Developer |
 
 Scrum Master (all teams): Ena Matanović, EFOS
 
